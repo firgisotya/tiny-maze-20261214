@@ -2,18 +2,16 @@ import os
 import sys
 from collections import deque
 
-entry, = os.scandir('/input')
-sys.stdout = open('/output/' + entry.name[:-2] + 'out', 'w')
-for maze in open(entry).read().split(' ')[1:]:
-        step = int(maze.split()[0]) + 1
-        dist = [-(ch in '.S') for ch in maze] + [0] * step
-        start = maze.find('E')
-        dist[start] = 0
-        queue = deque([start])
+for file in os.listdir('/input'):
+    sys.stdout = open('/output/' + file[:-2] + 'out', 'w')
+    for line in open('/input/' + file).read().split(' ')[1:]:
+        n = int(line.split()[0]) + 1
+        dist = [-(row in '.S') for row in line] + n * [0]
+        queue = deque([line.find('E')])
         while queue:
             node = queue.popleft()
-            for nxt in node + 1, node - 1, node + step, node - step:
+            for nxt in node - 1, node - n, node + 1, node + n:
                 if dist[nxt] == -1:
                     dist[nxt] = dist[node] + 1
                     queue.append(nxt)
-        print(dist[maze.find('S')])
+        print(dist[line.find('S')])
